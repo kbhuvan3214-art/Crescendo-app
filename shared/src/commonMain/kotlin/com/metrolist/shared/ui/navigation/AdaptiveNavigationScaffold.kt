@@ -95,6 +95,7 @@ import com.metrolist.shared.constants.WideNavigationRailExpandedWidth
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.drag_to_reorder_x
 import com.metrolist.shared.generated.resources.expand_sidebar
+import com.metrolist.shared.ui.components.liquidGlass
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -715,10 +716,10 @@ private fun <T> SlimNavigationBarContent(
     ShortNavigationBar(
         modifier =
             Modifier
-                .background(containerColor)
+                .liquidGlass(scrimColor = containerColor.copy(alpha = 0.85f))
                 .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
                 .height(56.dp),
-        containerColor = containerColor,
+        containerColor = Color.Transparent,
         windowInsets = WindowInsets(0),
         arrangement =
             if (isCompact) {

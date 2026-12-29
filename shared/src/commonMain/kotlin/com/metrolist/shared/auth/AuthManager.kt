@@ -314,7 +314,18 @@ class AuthManager {
         accountLookupTimeoutMs: Long = 2_500L,
     ): Boolean {
         currentCoroutineContext().ensureActive()
-        val accountInfo = fetchAccountInfo() ?: return false
+        val accountInfo =
+            runCatching { fetchAccountInfo() }.getOrNull()
+                ?: if (hasSupportedYouTubeAuthCookie(cookie)) {
+                    AccountInfo(
+                        name = "YouTube Account",
+                        email = null,
+                        channelHandle = null,
+                        thumbnailUrl = null,
+                    )
+                } else {
+                    return false
+                }
         val (resolvedDataSyncId, resolvedDelegatedSessionId) =
             if (sanitizeDataSyncId(dataSyncId).isBlank()) {
                 val accounts =

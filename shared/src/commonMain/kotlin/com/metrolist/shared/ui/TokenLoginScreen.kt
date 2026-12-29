@@ -578,7 +578,7 @@ fun TokenLoginScreen(
                                     scope.launch {
                                         try {
                                             val validated =
-                                                withTimeoutOrNull(10_000L) {
+                                                withTimeoutOrNull(25_000L) {
                                                     authManager.validateAndSaveCredentials(
                                                         cookie = credentials.cookie,
                                                         visitorData = credentials.visitorData,
@@ -647,7 +647,7 @@ private fun TokenLoginTextField(
         isError = isError,
         keyboardOptions =
             KeyboardOptions(
-                keyboardType = KeyboardType.Password,
+                keyboardType = KeyboardType.Text,
                 autoCorrectEnabled = false,
                 showKeyboardOnFocus = !isTv || keyboardRequested,
             ),
