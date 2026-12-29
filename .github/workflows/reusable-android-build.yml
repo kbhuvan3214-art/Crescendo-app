@@ -140,11 +140,7 @@ jobs:
           if [[ "$UPLOAD_SENTRY" == "true" ]]; then
             test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
           fi
-          # FOSS reads Last.fm constants from lastfm.properties for reproducible builds.
-          if [[ "$BUILD_VARIANT" == "release" ]]; then
-            test -n "$LASTFM_API_KEY" || { echo "LASTFM_API_KEY is required for release builds" >&2; exit 1; }
-            test -n "$LASTFM_SECRET" || { echo "LASTFM_SECRET is required for release builds" >&2; exit 1; }
-          fi
+          # Fall back to lastfm.properties when LASTFM_API_KEY / LASTFM_SECRET secrets are not set.
 
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
