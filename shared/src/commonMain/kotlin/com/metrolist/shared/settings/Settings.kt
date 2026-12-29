@@ -807,7 +807,7 @@ class Settings(
     var discordButton1Url by preference("{song.url}")
     var discordButton2Enabled by preference(true)
     var discordButton2Text by preference("Visit Meld")
-    var discordButton2Url by preference("https://github.com/FrancescoGrazioso/Meld")
+    var discordButton2Url by preference("https://github.com/kbhuvan3214-art/Crescendo-app")
     var discordUsername by preference("")
     var discordName by preference("")
     var discordAvatar by preference("")

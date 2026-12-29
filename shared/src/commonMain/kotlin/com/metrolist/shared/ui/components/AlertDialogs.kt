@@ -6,6 +6,7 @@ import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
@@ -64,13 +65,13 @@ fun AlertDialog(
     MaterialAlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = action(confirmButton),
-        modifier = modifier.popupMotion(),
+        modifier = modifier.popupMotion().clip(shape).liquidGlass(scrimColor = containerColor, blurRadius = 30f),
         dismissButton = dismissButton?.let(action),
         icon = icon?.let(scaled),
         title = title?.let(scaled),
         text = text?.let(scaled),
         shape = shape,
-        containerColor = containerColor,
+        containerColor = Color.Transparent,
         iconContentColor = iconContentColor,
         titleContentColor = titleContentColor,
         textContentColor = textContentColor,

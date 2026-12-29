@@ -172,6 +172,7 @@ import com.metrolist.shared.ui.components.classicPlayerControlContainerColor
 import com.metrolist.shared.ui.components.classicPlayerControlContentColor
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.hasPreviousTrack
+import com.metrolist.shared.ui.components.SpinningVinylBox
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isLightPlayerAppTheme
 import com.metrolist.shared.ui.components.lyrics.ActiveLyricsLineContent
@@ -474,20 +475,22 @@ internal fun TabletPlayerContent(
                                     },
                                 ) {
                                     if (!showVideoSurface) {
-                                        CrossfadeArtwork(
-                                            animate = LocalPlayerContentActive.current,
-                                            currentUrl = requireNotNull(currentSong?.displayThumbnail),
-                                            nextUrl = crossfadeNextArtworkUrl,
-                                            progress = artworkCrossfadeProgress,
-                                            contentDescription = stringResource(Res.string.album_art),
-                                            modifier =
-                                                Modifier
-                                                    .requiredSize(artworkSize)
-                                                    .clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
-                                            contentScale = ContentScale.Crop,
-                                        )
+                                        SpinningVinylBox(
+                                            isPlaying = isPlaying && LocalPlayerContentActive.current,
+                                            modifier = Modifier.requiredSize(artworkSize),
+                                        ) {
+                                            CrossfadeArtwork(
+                                                animate = LocalPlayerContentActive.current,
+                                                currentUrl = requireNotNull(currentSong?.displayThumbnail),
+                                                nextUrl = crossfadeNextArtworkUrl,
+                                                progress = artworkCrossfadeProgress,
+                                                contentDescription = stringResource(Res.string.album_art),
+                                                modifier = Modifier.fillMaxSize(),
+                                                contentScale = ContentScale.Crop,
+                                            )
+                                        }
                                         artworkOverlay(
-                                            Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
+                                            Modifier.requiredSize(artworkSize),
                                         )
                                     }
                                     if (showVideoSurface || prepareVideoSurface) {

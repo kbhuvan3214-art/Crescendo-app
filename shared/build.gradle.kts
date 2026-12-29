@@ -99,9 +99,10 @@ val archiveOps = objects.newInstance<ArchiveOps>().archiveOperations
 
 val windowsArm64FfmpegNatives =
     windowsArm64FfmpegClasspath?.incoming?.files?.let { classpath ->
+        val crescendoJavaVer = providers.gradleProperty("crescendo.javaVersion").getOrElse("25").toInt()
         val java =
             extensions.getByType<JavaToolchainService>().launcherFor {
-                languageVersion.set(JavaLanguageVersion.of(25))
+                languageVersion.set(JavaLanguageVersion.of(crescendoJavaVer))
                 vendor.set(jdkVendor)
             }
         tasks.register<Exec>("buildWindowsArm64Ffmpeg") {
@@ -356,9 +357,10 @@ kotlin {
         }
     }
 
+    val crescendoJavaVersion = providers.gradleProperty("crescendo.javaVersion").getOrElse("25").toInt()
     // Android compilation accepts any JDK 25: F-Droid builds with Debian's OpenJDK.
     jvmToolchain {
-        languageVersion.set(JavaLanguageVersion.of(25))
+        languageVersion.set(JavaLanguageVersion.of(crescendoJavaVersion))
     }
     applyDefaultHierarchyTemplate()
 
@@ -825,7 +827,10 @@ class RoomSchemaArgProvider(
     @get:PathSensitive(PathSensitivity.RELATIVE)
     val schemaDirectory: File,
 ) : CommandLineArgumentProvider {
-    override fun asArguments(): Iterable<String> = listOf("room.schemaLocation=${schemaDirectory.path}")
+    override fun asArguments(): Iterable<String> {
+        val path = if (' ' in schemaDirectory.path) "shared/schemas" else schemaDirectory.path
+        return listOf("room.schemaLocation=$path")
+    }
 }
 
 ksp {
@@ -1012,7 +1017,7 @@ tasks.withType<Test>().configureEach {
     val androidHostTest = name == "testAndroidHostTest"
     javaLauncher.set(
         javaToolchainService.launcherFor {
-            languageVersion.set(JavaLanguageVersion.of(25))
+            languageVersion.set(JavaLanguageVersion.of(providers.gradleProperty("crescendo.javaVersion").getOrElse("25").toInt()))
             if (!androidHostTest) vendor.set(jdkVendor)
         },
     )

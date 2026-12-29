@@ -253,7 +253,7 @@ fun MiniPlayer(
                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
             ),
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize().liquidGlass(scrimColor = Color.Transparent, blurRadius = 0f)) {
             if (useBlur) {
                 if (!supportsNativeBlur()) {
                     BlurredArtworkBackground(

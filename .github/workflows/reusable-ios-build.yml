@@ -26,7 +26,7 @@ on:
       artifact-name:
         description: Workflow artifact name
         required: false
-        default: Meld-iOS-IPA
+        default: Crescendo-iOS-IPA
         type: string
       build-ipa:
         description: Build the IPA for releases and nightlies
@@ -309,7 +309,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7 / v4
         with:
           name: ${{ inputs.artifact-name }}
-          path: dist/Meld.ipa
+          path: dist/Crescendo.ipa
           if-no-files-found: error
           retention-days: 4
 
@@ -318,4 +318,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           STAGING_RELEASE_TAG: ${{ inputs.staging-release-tag }}
-        run: gh release upload "$STAGING_RELEASE_TAG" dist/Meld.ipa --clobber --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$STAGING_RELEASE_TAG" dist/Crescendo.ipa --clobber --repo "$GITHUB_REPOSITORY"

@@ -728,7 +728,7 @@ fun FrameWindowScope.DesktopMenuBar(
                 text = stringResource(Res.string.menu_report_issue),
                 onClick = {
                     try {
-                        Desktop.getDesktop().browse(URI("https://github.com/FrancescoGrazioso/Meld/issues"))
+                        Desktop.getDesktop().browse(URI("https://github.com/kbhuvan3214-art/Crescendo-app/issues"))
                     } catch (_: Exception) {
                     }
                 },

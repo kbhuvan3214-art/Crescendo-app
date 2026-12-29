@@ -184,9 +184,11 @@ plugins {
     alias(libs.plugins.sentry.android)
 }
 
+val crescendoJavaVersion = providers.gradleProperty("crescendo.javaVersion").getOrElse("25").toInt()
+
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(25))
+        languageVersion.set(JavaLanguageVersion.of(crescendoJavaVersion))
     }
 }
 

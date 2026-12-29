@@ -273,7 +273,7 @@ val arm64WebViewJar =
 
 kotlin {
     jvmToolchain {
-        languageVersion.set(JavaLanguageVersion.of(25))
+        languageVersion.set(JavaLanguageVersion.of(providers.gradleProperty("crescendo.javaVersion").getOrElse("25").toInt()))
         jdkVendor?.let(vendor::set)
     }
     jvm {
@@ -441,9 +441,11 @@ val syncExternalResources =
         from(sidecarChecksumResourcesDir)
     }
 
+val crescendoJavaVersion = providers.gradleProperty("crescendo.javaVersion").getOrElse("25").toInt()
+
 val desktopJavaLauncher =
     extensions.getByType<JavaToolchainService>().launcherFor {
-        languageVersion.set(JavaLanguageVersion.of(25))
+        languageVersion.set(JavaLanguageVersion.of(crescendoJavaVersion))
         jdkVendor?.let(vendor::set)
     }
 
@@ -808,7 +810,7 @@ compose.desktop {
                     .get()
                     .metadata.installationPath.asFile.absolutePath
             ).also { home ->
-                if (isAndroidOnlyBuild) return@also
+                if (isAndroidOnlyBuild || crescendoJavaVersion != 25) return@also
                 val release = Properties().apply { file("$home/release").inputStream().use(::load) }
                 val javaVersion = Runtime.Version.parse(release.getProperty("JAVA_VERSION").trim('"'))
                 require(javaVersion.feature() == 25 && javaVersion >= Runtime.Version.parse("25.0.5.1")) {
@@ -821,8 +823,8 @@ compose.desktop {
                 "-XX:ErrorFile=${
                     when (platform) {
                         "linux" -> "\$METROLIST_JVM_ERROR_FILE"
-                        "win" -> "\$USERPROFILE/.local/state/meld/logs/hs_err_pid%p.log"
-                        else -> "\$HOME/.local/state/meld/logs/hs_err_pid%p.log"
+                        "win" -> "\$USERPROFILE/.local/state/crescendo/logs/hs_err_pid%p.log"
+                        else -> "\$HOME/.local/state/crescendo/logs/hs_err_pid%p.log"
                     }
                 }",
             ) + desktopModuleJvmArgs + desktopMemoryJvmArgs
@@ -833,7 +835,7 @@ compose.desktop {
                 "mac" -> targetFormats(TargetFormat.Dmg)
                 else -> targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
             }
-            packageName = "Meld"
+            packageName = "Crescendo"
             val versionMatch =
                 Regex("""^(\d+)\.(\d+)\.(\d+)(?:-[A-Za-z0-9][A-Za-z0-9._-]*)?(?:\+[0-9A-Za-z.-]+)?$""")
                     .matchEntire(appVersion)
@@ -862,9 +864,9 @@ compose.desktop {
                 } else {
                     versionComponents.joinToString(".")
                 }
-            description = "Meld"
-            copyright = "© 2026 Metrolist"
-            vendor = "Meld"
+            description = "Crescendo"
+            copyright = "© 2026 Crescendo"
+            vendor = "Crescendo"
 
             appResourcesRootDir.set(nativeResourcesDir)
 
@@ -887,12 +889,12 @@ compose.desktop {
             }
             linux {
                 // Meld: "meld" is GNOME's diff tool in every distribution; a package of that name would replace it.
-                packageName = "meld-music"
+                packageName = "crescendo-music"
                 iconFile.set(project.file("src/desktopMain/resources/logo.png"))
                 jvmArgs += listOf("-Djava.locale.providers=CLDR,SPI", "-Dwebkit.disable.dmabuf.renderer=1")
             }
             macOS {
-                bundleID = "com.meld.desktop"
+                bundleID = "com.crescendo.desktop"
                 // Bytedeco's FFmpeg dylibs are built for macOS 15; older systems fail to load them at playback.
                 minimumSystemVersion = "15.0"
                 infoPlist {

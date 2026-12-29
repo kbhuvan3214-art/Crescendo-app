@@ -13,7 +13,7 @@ object DiscordDefaults {
     const val BUTTON1_URL_TEMPLATE = "{song.url}"
 
     const val BUTTON2_LABEL = "Visit Meld"
-    const val BUTTON2_URL = "https://github.com/FrancescoGrazioso/Meld"
+    const val BUTTON2_URL = "https://github.com/kbhuvan3214-art/Crescendo-app"
 
     const val STATE_TEMPLATE = "{artist.name}"
     const val DETAILS_TEMPLATE = "{song.name}"

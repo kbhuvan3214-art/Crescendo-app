@@ -45,7 +45,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import com.metrolist.shared.ui.components.focusOutline
+import com.metrolist.shared.ui.components.liquidGlass
 
 val LocalFloatingNavBar = compositionLocalOf { false }
 
@@ -103,9 +105,17 @@ private fun <T> FloatingNavigationBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            modifier = Modifier.wrapContentWidth().height(FloatingBarHeight),
+            modifier =
+                Modifier
+                    .wrapContentWidth()
+                    .height(FloatingBarHeight)
+                    .clip(CircleShape)
+                    .liquidGlass(
+                        scrimColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f),
+                        blurRadius = 40f,
+                    ),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
             shadowElevation = FloatingBarShadow,
         ) {
@@ -137,9 +147,14 @@ private fun <T> FloatingNavigationBar(
             )
             Surface(
                 onClick = { onSelect(separateItem.key) },
-                modifier = Modifier.size(FloatingBarHeight).then(itemModifier(separateItem.key)),
+                modifier =
+                    Modifier
+                        .size(FloatingBarHeight)
+                        .clip(CircleShape)
+                        .liquidGlass(scrimColor = container.copy(alpha = 0.85f), blurRadius = 40f)
+                        .then(itemModifier(separateItem.key)),
                 shape = CircleShape,
-                color = container,
+                color = Color.Transparent,
                 contentColor = content,
                 shadowElevation = FloatingBarShadow,
             ) {

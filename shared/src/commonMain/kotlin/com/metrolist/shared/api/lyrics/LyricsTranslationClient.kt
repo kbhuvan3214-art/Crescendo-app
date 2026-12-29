@@ -599,7 +599,7 @@ class LyricsTranslationClient(
             parse = ::extractOpenAiContent,
             applyHeaders = {
                 if (apiKey.isNotBlank()) header("Authorization", "Bearer ${apiKey.trim()}")
-                header("HTTP-Referer", "https://github.com/FrancescoGrazioso/Meld")
+                header("HTTP-Referer", "https://github.com/kbhuvan3214-art/Crescendo-app")
                 header("X-Title", "Meld")
                 applyOpenCodeGoHeaders(provider, url)
             },

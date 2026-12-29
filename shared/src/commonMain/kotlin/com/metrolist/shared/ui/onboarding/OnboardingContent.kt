@@ -330,7 +330,7 @@ private fun OnboardingPageLayout(
 @Composable
 private fun PrivacyLink() {
     val uriHandler = LocalUriHandler.current
-    val privacyUrl = "https://github.com/FrancescoGrazioso/Meld#readme"
+    val privacyUrl = "https://github.com/kbhuvan3214-art/Crescendo-app#readme"
     var openFailed by remember { mutableStateOf(false) }
     Column {
         TextButton(

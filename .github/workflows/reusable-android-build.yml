@@ -271,7 +271,7 @@ jobs:
           python3 scripts/collect_android_apks.py \
             "androidApp/build/outputs/apk/$APK_SUBDIR" dist "$APP_VERSION" "$BUILD_VARIANT"
           if [[ "$BUILD_VARIANT" == release ]]; then
-            cp "androidApp/build/outputs/mapping/$GRADLE_VARIANT/mapping.txt" dist/Meld-mapping.txt
+            cp "androidApp/build/outputs/mapping/$GRADLE_VARIANT/mapping.txt" dist/Crescendo-mapping.txt
           fi
 
       - name: Compress and sign the universal APK
@@ -287,11 +287,17 @@ jobs:
           aligners=("$ANDROID_HOME"/build-tools/*/zipalign)
           tools=$(dirname "${aligners[-1]}")
           apk=dist/Meld.apk
+          if [[ -f dist/Crescendo.apk ]]; then apk=dist/Crescendo.apk; fi
           "$tools/zipalign" -z 4 "$apk" "$RUNNER_TEMP/aligned.apk"
-          mv "$RUNNER_TEMP/aligned.apk" "$apk"
+          mv "$RUNNER_TEMP/aligned.apk" dist/Crescendo.apk
+          apk=dist/Crescendo.apk
           if [[ -n "$KEYSTORE_PATH" ]]; then
             "$tools/apksigner" sign --ks "$KEYSTORE_PATH" --ks-key-alias "$KEY_ALIAS" \
               --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --v4-signing-enabled false "$apk"
+          else
+            keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Crescendo,O=Crescendo,C=US"
+            "$tools/apksigner" sign --ks "$RUNNER_TEMP/debug.keystore" --ks-key-alias androiddebugkey \
+              --ks-pass pass:android --key-pass pass:android --v4-signing-enabled false "$apk"
           fi
           "$tools/zipalign" -c 4 "$apk"
 

@@ -38,7 +38,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --clean)
       echo "Cleaning iOS build artifacts..."
-      rm -rf "$build_dir" "$derived_data_dir" "$dist_dir/Meld.ipa" "$dist_dir/Meld.app"
+      rm -rf "$build_dir" "$derived_data_dir" "$dist_dir/Crescendo.ipa" "$dist_dir/Crescendo.app"
       echo "Clean finished."
       exit 0
       ;;
@@ -145,13 +145,13 @@ if [[ "$mode" == "ipa" ]]; then
 
   echo "Step 3: Creating IPA package in dist/..."
   payload_dir="$build_dir/Payload"
-  rm -rf "$payload_dir" "$dist_dir/Meld.ipa"
+  rm -rf "$payload_dir" "$dist_dir/Crescendo.ipa"
   mkdir -p "$payload_dir"
   cp -R "$app_bundle" "$payload_dir/"
   
-  (cd "$build_dir" && zip -qr "$dist_dir/Meld.ipa" Payload)
-  unzip -tq "$dist_dir/Meld.ipa"
-  echo "IPA package created: $dist_dir/Meld.ipa"
+  (cd "$build_dir" && zip -qr "$dist_dir/Crescendo.ipa" Payload)
+  unzip -tq "$dist_dir/Crescendo.ipa"
+  echo "IPA package created: $dist_dir/Crescendo.ipa"
   echo "You can install this IPA using AltStore, SideStore, TrollStore, or Sideloadly."
 
 elif [[ "$mode" == "sim" ]]; then

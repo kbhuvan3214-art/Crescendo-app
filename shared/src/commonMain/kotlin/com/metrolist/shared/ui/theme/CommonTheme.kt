@@ -100,7 +100,7 @@ fun MetrolistTheme(
 
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) {
+            if (darkTheme) {
                 baseColorScheme.pureBlack()
             } else {
                 baseColorScheme

@@ -173,7 +173,7 @@ class AiModelCatalog(
                     .prepareGet(url) {
                         timeout { requestTimeoutMillis = 20_000 }
                         if (preset.id == "OpenRouter" || url.contains("openrouter.ai")) {
-                            header("HTTP-Referer", "https://github.com/FrancescoGrazioso/Meld")
+                            header("HTTP-Referer", "https://github.com/kbhuvan3214-art/Crescendo-app")
                             header("X-Title", "Meld")
                         }
                         if (apiKey.isNotBlank()) {

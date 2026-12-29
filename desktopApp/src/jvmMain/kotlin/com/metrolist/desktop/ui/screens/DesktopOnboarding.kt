@@ -370,7 +370,7 @@ private fun DesktopOnboardingPage(
                     if (content.page == OnboardingPage.WELCOME || content.page == OnboardingPage.CRASH_REPORTS) {
                         val uriHandler = LocalUriHandler.current
                         TextButton(
-                            onClick = { val _ = runCatching { uriHandler.openUri("https://github.com/FrancescoGrazioso/Meld#readme") } },
+                            onClick = { val _ = runCatching { uriHandler.openUri("https://github.com/kbhuvan3214-art/Crescendo-app#readme") } },
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(stringResource(Res.string.privacy_policy))

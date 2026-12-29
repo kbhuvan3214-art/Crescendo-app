@@ -19,11 +19,17 @@ fun Modifier.nativeBlurCompat(
     enabled: Boolean = true,
 ): Modifier =
     if (enabled && supportsNativeBlur() && radiusPx > 0f) {
-        graphicsLayer {
-            renderEffect = BlurEffect(radiusPx, radiusPx, TileMode.Clamp)
-            if (offscreen) {
-                compositingStrategy = CompositingStrategy.Offscreen
+        val effect =
+            runCatching { BlurEffect(radiusPx, radiusPx, TileMode.Clamp) }.getOrNull()
+        if (effect != null) {
+            graphicsLayer {
+                renderEffect = effect
+                if (offscreen) {
+                    compositingStrategy = CompositingStrategy.Offscreen
+                }
             }
+        } else {
+            this
         }
     } else {
         this

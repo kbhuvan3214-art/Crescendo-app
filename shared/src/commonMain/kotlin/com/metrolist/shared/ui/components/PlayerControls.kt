@@ -762,7 +762,7 @@ private fun PlayerPrimaryControlButton(
             interactionSource = interactionSource,
             colors = colors,
             contentPadding = contentPadding,
-            modifier = modifier,
+            modifier = modifier.skeuomorphicButton(interactionSource),
             enabled = enabled,
         ) {
             // Keep Material hover and focus feedback inside the animated surface clip.

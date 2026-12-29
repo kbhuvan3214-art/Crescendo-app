@@ -67,7 +67,7 @@ jobs:
         arch: ${{ fromJSON(inputs.architectures) }}
     env:
       SIGNING_VERSION: ${{ inputs.test-signing-version }}
-      PACKAGE_ZIP: dist/${{ matrix.arch == 'arm64' && 'Meld-Desktop-Windows-arm64.zip' || 'Meld-Desktop-Windows.zip' }}
+      PACKAGE_ZIP: dist/${{ matrix.arch == 'arm64' && 'Crescendo-Desktop-Windows-arm64.zip' || 'Crescendo-Desktop-Windows.zip' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -187,7 +187,7 @@ jobs:
           SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
         run: |
           set -euo pipefail
-          rm -f "$PACKAGE_ZIP" dist/Meld-Desktop-Windows.zip
+          rm -f "$PACKAGE_ZIP" dist/Crescendo-Desktop-Windows.zip
           verification=()
           if [[ '${{ inputs.run-verification }}' == 'true' ]]; then
             verification+=(:desktopApp:jvmTest)
@@ -199,8 +199,8 @@ jobs:
             -Pmetrolist.desktop.arch=${{ matrix.arch == 'arm64' && 'aarch64' || 'x86_64' }} \
             --no-daemon \
             --no-configuration-cache
-          if [[ "dist/Meld-Desktop-Windows.zip" != "$PACKAGE_ZIP" ]]; then
-            mv dist/Meld-Desktop-Windows.zip "$PACKAGE_ZIP"
+          if [[ "dist/Crescendo-Desktop-Windows.zip" != "$PACKAGE_ZIP" ]]; then
+            mv dist/Crescendo-Desktop-Windows.zip "$PACKAGE_ZIP"
           fi
 
       # The artifact quota can be full, so failed test details go to the log.
@@ -233,22 +233,22 @@ jobs:
         run: |
           npm ci --prefix scripts/build_windows_launcher --ignore-scripts --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { throw 'Failed to install Windows resource tools' }
-          $launcher = "$env:RUNNER_TEMP/Meld.exe"
+          $launcher = "$env:RUNNER_TEMP/Crescendo.exe"
           Write-Host "Opening $env:PACKAGE_ZIP"
           $archive = [IO.Compression.ZipFile]::Open((Resolve-Path $env:PACKAGE_ZIP).Path, 'Update')
           try {
-            $entry = $archive.GetEntry('Meld.exe')
-            if (!$entry) { throw 'Portable ZIP is missing Meld.exe' }
+            $entry = $archive.GetEntry('Crescendo.exe')
+            if (!$entry) { throw 'Portable ZIP is missing Crescendo.exe' }
             [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $launcher, $true)
             node scripts/build_windows_launcher/version.mjs $launcher
             if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare ARM64 launcher version' }
             $info = (Get-Item -LiteralPath $launcher).VersionInfo
-            if ($info.ProductName -cne 'Meld' -or $info.ProductVersion -cne $env:SIGNING_VERSION) {
+            if ($info.ProductName -cne 'Crescendo' -or $info.ProductVersion -cne $env:SIGNING_VERSION) {
               throw "Unexpected ARM64 product: $($info.ProductName) $($info.ProductVersion)"
             }
             Write-Host "Repacking $($info.ProductName) $($info.ProductVersion)"
             $entry.Delete()
-            [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $launcher, 'Meld.exe') | Out-Null
+            [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $launcher, 'Crescendo.exe') | Out-Null
           } finally {
             $archive.Dispose()
           }
@@ -262,11 +262,11 @@ jobs:
           $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $archive))
           try {
             $manifest = $zip.Entries | Where-Object FullName -eq "install-manifest.json"
-            $launcher = $zip.Entries | Where-Object FullName -eq "Meld.exe"
+            $launcher = $zip.Entries | Where-Object FullName -eq "Crescendo.exe"
             $helper = @($zip.Entries | Where-Object { $_.FullName -match '(^|/)resources/(windows/)?metro-wv2-helper\.exe$' })
             $helperChecksum = @($zip.Entries | Where-Object { $_.FullName -match '(^|/)resources/(windows/)?metro-wv2-helper\.exe\.sha256$' })
             if ($null -eq $manifest) { throw "Portable ZIP is missing install-manifest.json" }
-            if ($null -eq $launcher) { throw "Portable ZIP is missing Meld.exe" }
+            if ($null -eq $launcher) { throw "Portable ZIP is missing Crescendo.exe" }
             if ($helper.Count -ne 1) { throw "Portable ZIP must contain exactly one Windows login helper, found $($helper.Count)" }
             if ($helperChecksum.Count -ne 1) { throw "Portable ZIP must contain exactly one Windows login helper checksum, found $($helperChecksum.Count)" }
             $jvm = $zip.Entries | Where-Object { $_.FullName -match '(^|/)runtime/bin/server/jvm\.dll$' }

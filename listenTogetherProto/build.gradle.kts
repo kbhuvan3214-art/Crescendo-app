@@ -7,9 +7,11 @@ plugins {
 
 val isWindowsArm64 = System.getProperty("os.name").startsWith("Windows") && System.getProperty("os.arch") == "aarch64"
 
+val crescendoJavaVersion = providers.gradleProperty("crescendo.javaVersion").getOrElse("25").toInt()
+
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
+        languageVersion = JavaLanguageVersion.of(crescendoJavaVersion)
     }
 }
 

@@ -89,7 +89,7 @@ jobs:
           const (
               TargetVersion = "$env:APP_VERSION"
               ReleaseTag = "v$env:APP_VERSION"
-              DesktopAssetName = "Meld-Desktop-Windows.zip"
+              DesktopAssetName = "Crescendo-Desktop-Windows.zip"
               RepositoryOwner = "$owner"
               RepositoryName = "$name"
           )
