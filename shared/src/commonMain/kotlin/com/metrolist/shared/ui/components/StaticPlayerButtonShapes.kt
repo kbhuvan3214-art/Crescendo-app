@@ -3,6 +3,7 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -17,7 +18,9 @@ import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -105,22 +108,36 @@ fun PlayerGroupToggleButton(
     // Material's shape morph extrapolates past its target, so retargeting it mid-flight when the group moves this
     // button to another position can produce negative corners and crash. A new position starts a fresh morph.
     key(leading, trailing) {
+        val btnInteraction = interactionSource ?: remember { MutableInteractionSource() }
+        val buttonShapes = playerGroupButtonShapes(leading, trailing)
         ToggleButton(
             checked = checked,
             onCheckedChange = onCheckedChange,
             // A fixed height: the button's 40dp minimum would overflow a shorter group and be clipped by the blend layer.
-            modifier = modifier.height(height),
+            modifier =
+                modifier
+                    .height(height)
+                    .skeuomorphicButton(btnInteraction)
+                    .clip(buttonShapes.shape)
+                    .liquidGlass(
+                        scrimColor = containerColor.copy(alpha = 0.72f),
+                        cornerRadiusDp = 18f,
+                    ).border(
+                        width = 0.75.dp,
+                        color = Color.White.copy(alpha = 0.24f),
+                        shape = buttonShapes.shape,
+                    ),
             enabled = enabled,
-            shapes = playerGroupButtonShapes(leading, trailing),
+            shapes = buttonShapes,
             colors =
                 ToggleButtonDefaults.colors(
-                    containerColor = containerColor,
+                    containerColor = Color.Transparent,
                     contentColor = contentColor,
-                    checkedContainerColor = containerColor,
+                    checkedContainerColor = Color.Transparent,
                     checkedContentColor = contentColor,
                 ),
             contentPadding = contentPadding,
-            interactionSource = interactionSource,
+            interactionSource = btnInteraction,
             content = content,
         )
     }

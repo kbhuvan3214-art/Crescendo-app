@@ -5,6 +5,7 @@ package com.metrolist.shared.ui.components
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -756,13 +757,33 @@ private fun PlayerPrimaryControlButton(
     val rippleColor = rememberUpdatedState(configuration?.color?.takeOrElse { contentColor } ?: contentColor)
     val indication = remember(rippleAlpha.pressedAlpha) { PlayerControlRipple(rippleColor, rippleAlpha.pressedAlpha) }
     CompositionLocalProvider(LocalRippleConfiguration provides null) {
+        val glassColors =
+            ButtonDefaults.filledTonalButtonColors(
+                containerColor = Color.Transparent,
+                contentColor = contentColor,
+                disabledContainerColor = Color.Transparent,
+                disabledContentColor = colors.disabledContentColor,
+            )
         FilledTonalButton(
             onClick = onClick,
             shapes = shapes,
             interactionSource = interactionSource,
-            colors = colors,
+            colors = glassColors,
             contentPadding = contentPadding,
-            modifier = modifier.skeuomorphicButton(interactionSource),
+            modifier =
+                modifier
+                    .skeuomorphicButton(interactionSource)
+                    .clip(shapes.shape)
+                    .liquidGlass(
+                        scrimColor =
+                            (if (enabled) colors.containerColor else colors.disabledContainerColor)
+                                .copy(alpha = 0.72f),
+                        cornerRadiusDp = 28f,
+                    ).border(
+                        width = 0.75.dp,
+                        color = Color.White.copy(alpha = 0.28f),
+                        shape = shapes.shape,
+                    ),
             enabled = enabled,
         ) {
             // Keep Material hover and focus feedback inside the animated surface clip.
@@ -864,11 +885,21 @@ fun PlayerLikeShareButtons(
                         val shareShape = ButtonGroupDefaults.connectedLeadingButtonShape
                         Surface(
                             shape = shareShape,
-                            color = playerInactiveControlContainerColor(),
+                            color = Color.Transparent,
                             contentColor = playerControlContentColor(),
                             modifier =
                                 Modifier
                                     .size(width = buttonWidth, height = groupHeight)
+                                    .skeuomorphicButton(shareInteractionSource)
+                                    .clip(shareShape)
+                                    .liquidGlass(
+                                        scrimColor = playerInactiveControlContainerColor().copy(alpha = 0.72f),
+                                        cornerRadiusDp = 18f,
+                                    ).border(
+                                        width = 0.75.dp,
+                                        color = Color.White.copy(alpha = 0.24f),
+                                        shape = shareShape,
+                                    )
                                     .pointerInput(Unit) {
                                         awaitPointerEventScope {
                                             while (true) {

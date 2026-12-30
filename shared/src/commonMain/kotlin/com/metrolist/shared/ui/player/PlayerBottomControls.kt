@@ -8,6 +8,7 @@
 package com.metrolist.shared.ui.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -65,6 +66,8 @@ import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.focusOutline
+import com.metrolist.shared.ui.components.liquidGlass
+import com.metrolist.shared.ui.components.skeuomorphicButton
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.playerControlBlend
 import com.metrolist.shared.ui.components.playerControlContentColor
@@ -169,20 +172,28 @@ internal fun PlayerBottomControls(
             horizontalArrangement = if (onCollapse != null) Arrangement.spacedBy(8.dp) else Arrangement.SpaceBetween,
         ) {
             if (onCollapse != null) {
+                val collapseInteraction = remember { MutableInteractionSource() }
                 FilledTonalIconButton(
                     onClick = {
                         hapticManager.perform(HapticEvent.PRESS)
                         onCollapse()
                     },
+                    interactionSource = collapseInteraction,
                     shapes = IconButtonDefaults.shapes(shape = CircleShape),
                     modifier =
                         Modifier
                             .size(touchTarget)
+                            .skeuomorphicButton(collapseInteraction)
+                            .clip(CircleShape)
+                            .liquidGlass(
+                                scrimColor = playerInactiveControlContainerColor().copy(alpha = 0.72f),
+                                cornerRadiusDp = 20f,
+                            ).border(0.75.dp, Color.White.copy(alpha = 0.24f), CircleShape)
                             .focusedPlayerBorder(CircleShape)
                             .playerControlBlend(),
                     colors =
                         IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = playerInactiveControlContainerColor(),
+                            containerColor = Color.Transparent,
                             contentColor = playerControlContentColor(),
                         ),
                 ) {
