@@ -10,6 +10,7 @@ package com.metrolist.shared.ui.components
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -338,7 +339,19 @@ fun SongListItem(
                 .heightIn(min = 56.dp)
                 .alpha(if (enabled) 1f else 0.38f)
                 .clip(if (isCurrent) CircleShape else gridCellShape())
-                .background(colors.container)
+                .liquidGlass(
+                    scrimColor =
+                        if (isCurrent) {
+                            Color.White.copy(alpha = 0.16f)
+                        } else {
+                            Color.White.copy(alpha = 0.06f)
+                        },
+                    cornerRadiusDp = if (isCurrent) 28f else 12f,
+                ).border(
+                    width = 0.5.dp,
+                    color = Color.White.copy(alpha = if (isCurrent) 0.28f else 0.12f),
+                    shape = if (isCurrent) CircleShape else gridCellShape(),
+                )
                 .focusOutline(if (isCurrent) CircleShape else gridCellShape())
                 .currentSongSemantics(isCurrent, isPlaying)
                 .combinedClickable(

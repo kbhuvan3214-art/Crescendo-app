@@ -760,9 +760,9 @@ private fun PlayerPrimaryControlButton(
         val glassColors =
             ButtonDefaults.filledTonalButtonColors(
                 containerColor = Color.Transparent,
-                contentColor = contentColor,
+                contentColor = Color.White,
                 disabledContainerColor = Color.Transparent,
-                disabledContentColor = colors.disabledContentColor,
+                disabledContentColor = Color.White.copy(alpha = 0.38f),
             )
         FilledTonalButton(
             onClick = onClick,
@@ -775,13 +775,11 @@ private fun PlayerPrimaryControlButton(
                     .skeuomorphicButton(interactionSource)
                     .clip(shapes.shape)
                     .liquidGlass(
-                        scrimColor =
-                            (if (enabled) colors.containerColor else colors.disabledContainerColor)
-                                .copy(alpha = 0.72f),
+                        scrimColor = Color.White.copy(alpha = 0.14f),
                         cornerRadiusDp = 28f,
                     ).border(
                         width = 0.75.dp,
-                        color = Color.White.copy(alpha = 0.28f),
+                        color = Color.White.copy(alpha = 0.30f),
                         shape = shapes.shape,
                     ),
             enabled = enabled,
@@ -886,18 +884,18 @@ fun PlayerLikeShareButtons(
                         Surface(
                             shape = shareShape,
                             color = Color.Transparent,
-                            contentColor = playerControlContentColor(),
+                            contentColor = Color.White,
                             modifier =
                                 Modifier
                                     .size(width = buttonWidth, height = groupHeight)
                                     .skeuomorphicButton(shareInteractionSource)
                                     .clip(shareShape)
                                     .liquidGlass(
-                                        scrimColor = playerInactiveControlContainerColor().copy(alpha = 0.72f),
+                                        scrimColor = Color.White.copy(alpha = 0.12f),
                                         cornerRadiusDp = 18f,
                                     ).border(
                                         width = 0.75.dp,
-                                        color = Color.White.copy(alpha = 0.24f),
+                                        color = Color.White.copy(alpha = 0.26f),
                                         shape = shareShape,
                                     )
                                     .pointerInput(Unit) {

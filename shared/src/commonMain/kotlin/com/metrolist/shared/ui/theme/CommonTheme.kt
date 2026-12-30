@@ -44,6 +44,33 @@ val DefaultThemeColor = Color(0xFF6750A4)
 
 val LocalPlayerDarkThemeColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
 
+fun ColorScheme.crescendoGlassDark(): ColorScheme =
+    copy(
+        primary = Color.White,
+        onPrimary = Color.Black,
+        primaryContainer = Color(0xFF26262E),
+        onPrimaryContainer = Color.White,
+        secondary = Color(0xFFE4E4EC),
+        onSecondary = Color.Black,
+        secondaryContainer = Color(0xFF1E1E26),
+        onSecondaryContainer = Color.White,
+        tertiary = Color(0xFFC8C8D4),
+        onTertiary = Color.Black,
+        background = Color.Black,
+        onBackground = Color.White,
+        surface = Color.Black,
+        onSurface = Color.White,
+        surfaceVariant = Color(0xFF1C1C22),
+        onSurfaceVariant = Color(0xFFB8B8C4),
+        surfaceContainerLowest = Color(0xFF050507),
+        surfaceContainerLow = Color(0xFF0C0C10),
+        surfaceContainer = Color(0xFF141418),
+        surfaceContainerHigh = Color(0xFF1C1C22),
+        surfaceContainerHighest = Color(0xFF24242C),
+        outline = Color(0x3DFFFFFF),
+        outlineVariant = Color(0x1FFFFFFF),
+    )
+
 // Official material-color-utilities Score fallback (Google Blue), used when the artwork has no usable colour.
 val ArtworkFallbackSeedColor = Color(0xFF4285F4)
 
@@ -101,7 +128,7 @@ fun MetrolistTheme(
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
             if (darkTheme) {
-                baseColorScheme.pureBlack()
+                baseColorScheme.crescendoGlassDark()
             } else {
                 baseColorScheme
             }

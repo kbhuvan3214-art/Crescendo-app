@@ -20,12 +20,7 @@ internal const val ACTION_SHOW_MEDIA_PLAYBACK = "androidx.car.app.media.action.S
 
 // Android Auto builds its templated media UI from this service; the media browser in MusicService stays the fallback.
 class MetrolistCarAppService : CarAppService() {
-    override fun createHostValidator(): HostValidator =
-        if (BuildConfig.DEBUG) {
-            HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
-        } else {
-            HostValidator.Builder(applicationContext).addAllowedHosts(CarAppR.array.hosts_allowlist_sample).build()
-        }
+    override fun createHostValidator(): HostValidator = HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
 
     override fun onCreateSession(): Session = MetrolistCarSession()
 }

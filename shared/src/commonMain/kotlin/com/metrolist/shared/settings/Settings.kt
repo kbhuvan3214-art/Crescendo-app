@@ -881,7 +881,7 @@ class Settings(
 
     var swipeThumbnail by preference(true)
     var swipeSensitivity by preference(73f)
-    var swipeToSong by preference(SwipeToSongKey, false)
+    var swipeToSong by preference(SwipeToSongKey, true)
     var swipeToRemoveSong by preference(SwipeToRemoveSongKey, false)
     var swipeToRemoveFromQueue by preference(SwipeToRemoveFromQueueKey, false)
     var autoLoadMore by preference(true)

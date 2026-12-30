@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -74,8 +75,8 @@ fun SwipeGestureHandler(
         label?.let(currentOnFeedback)
     }
 
-    val startBackground = MaterialTheme.colorScheme.primaryContainer
-    val endBackground = MaterialTheme.colorScheme.secondaryContainer
+    val startBackground = Color(0xFF1E1E28)
+    val endBackground = Color(0xFF16161E)
     val startAction =
         remember(playNext, startBackground, haptics) {
             SwipeAction(

@@ -120,11 +120,11 @@ fun PlayerGroupToggleButton(
                     .skeuomorphicButton(btnInteraction)
                     .clip(buttonShapes.shape)
                     .liquidGlass(
-                        scrimColor = containerColor.copy(alpha = 0.72f),
+                        scrimColor = Color.White.copy(alpha = if (checked) 0.26f else 0.12f),
                         cornerRadiusDp = 18f,
                     ).border(
                         width = 0.75.dp,
-                        color = Color.White.copy(alpha = 0.24f),
+                        color = Color.White.copy(alpha = if (checked) 0.42f else 0.24f),
                         shape = buttonShapes.shape,
                     ),
             enabled = enabled,
@@ -132,9 +132,9 @@ fun PlayerGroupToggleButton(
             colors =
                 ToggleButtonDefaults.colors(
                     containerColor = Color.Transparent,
-                    contentColor = contentColor,
+                    contentColor = Color.White,
                     checkedContainerColor = Color.Transparent,
-                    checkedContentColor = contentColor,
+                    checkedContentColor = Color.White,
                 ),
             contentPadding = contentPadding,
             interactionSource = btnInteraction,

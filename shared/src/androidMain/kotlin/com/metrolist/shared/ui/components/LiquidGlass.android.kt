@@ -24,33 +24,36 @@ half4 main(float2 fragCoord) {
     float sd = sdRoundRect(p, halfSize, uRadius);
     float dEdge = max(-sd, 0.0);
     float minDim = max(min(halfSize.x, halfSize.y), 1.0);
-    float normEdge = clamp(dEdge / (minDim * 0.38), 0.0, 1.0);
+    float normEdge = clamp(dEdge / (minDim * 0.42), 0.0, 1.0);
 
-    // Optical lens rim refraction & Fresnel falloff
-    float rim = 1.0 - smoothstep(0.0, 1.0, normEdge);
+    // Curved lens surface normal & Fresnel light bending at the corners/edges
+    float rim = pow(1.0 - smoothstep(0.0, 1.0, normEdge), 1.5);
     float2 n = normalize(p + float2(0.0001, 0.0001));
     float2 lightDir = normalize(float2(-0.55, -0.83));
-    float spec = pow(max(dot(n, lightDir), 0.0), 2.0);
+    float2 refracted = reflect(-lightDir, n);
+    float spec = pow(max(dot(n, lightDir), 0.0), 2.2) + 0.35 * max(refracted.y, 0.0);
 
-    // Prismatic chromatic dispersion along curved glass edge
-    float disp = 0.055 * rim;
+    // Prismatic chromatic dispersion along the curved glass rim
+    float disp = 0.14 * rim;
     float3 chroma = float3(
-        clamp(0.85 + n.x * disp * 4.0, 0.0, 1.0),
-        0.92,
-        clamp(0.85 - n.x * disp * 4.0, 0.0, 1.0)
+        clamp(0.88 + n.x * disp, 0.0, 1.0),
+        0.94,
+        clamp(0.88 - n.x * disp, 0.0, 1.0)
     );
 
-    // BubuOS KitInner top & bottom bright specular lips
-    float topLip = exp(-pow(max(dEdge - 1.5, 0.0) / 2.2, 2.0)) * smoothstep(0.2, -0.8, p.y / minDim);
-    float botLip = exp(-pow(max(dEdge - 1.5, 0.0) / 2.2, 2.0)) * smoothstep(-0.2, 0.8, p.y / minDim) * 0.55;
+    // BubuOS KitInner bright top & bottom curved specular lips
+    float topLip = exp(-pow(max(dEdge - 1.2, 0.0) / 2.0, 2.0)) * smoothstep(0.15, -0.85, p.y / minDim);
+    float botLip = exp(-pow(max(dEdge - 1.2, 0.0) / 2.0, 2.0)) * smoothstep(-0.15, 0.85, p.y / minDim) * 0.55;
 
-    // Diagonal light-refracting glass sheen
-    float diag = smoothstep(0.9, -0.6, (p.x / max(halfSize.x, 1.0) + p.y / max(halfSize.y, 1.0)) * 0.5);
-    float3 glass = uTint.rgb * 0.65;
-    glass += chroma * (0.20 * rim + 0.14 * spec * rim);
-    glass += float3(1.0) * (0.34 * topLip + 0.18 * botLip + 0.08 * diag);
+    // Translucent diagonal glass reflection
+    float diag = smoothstep(0.95, -0.55, (p.x / max(halfSize.x, 1.0) + p.y / max(halfSize.y, 1.0)) * 0.5);
 
-    float alpha = clamp(uTint.a * 0.55 + 0.24 * rim + 0.22 * topLip + 0.06 * diag, 0.0, 1.0);
+    float3 glass = uTint.rgb * 0.50;
+    glass += chroma * (0.28 * rim + 0.22 * spec * rim);
+    glass += float3(1.0) * (0.48 * topLip + 0.24 * botLip + 0.11 * diag);
+
+    // Translucent center (0.14..0.22) rising smoothly at the curved refracting rim
+    float alpha = clamp(uTint.a * 0.65 + 0.26 * rim + 0.32 * topLip + 0.12 * botLip + 0.08 * diag, 0.0, 0.82);
     return half4(glass * alpha, alpha);
 }
 """
