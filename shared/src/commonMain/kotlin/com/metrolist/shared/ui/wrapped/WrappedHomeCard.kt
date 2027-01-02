@@ -28,7 +28,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import com.metrolist.shared.ui.components.liquidGlass
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -106,9 +109,18 @@ private fun WrappedHomeCardContent(
     val turn = rememberArtworkShapeRotation(spinning = isPlaying, motionEnabled = wrappedMotionEnabled())
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(28.dp))
+                .liquidGlass(
+                    scrimColor = container.copy(alpha = if (dark) 0.48f else 0.62f),
+                    blurRadius = 24f,
+                    cornerRadiusDp = 28f,
+                ),
         shape = RoundedCornerShape(28.dp),
-        color = container,
+        color = Color.Transparent,
         contentColor = content,
     ) {
         Row(

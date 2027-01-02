@@ -342,15 +342,12 @@ fun SongListItem(
                 .liquidGlass(
                     scrimColor =
                         if (isCurrent) {
-                            Color.White.copy(alpha = 0.16f)
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
                         } else {
-                            Color.White.copy(alpha = 0.06f)
+                            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.26f)
                         },
-                    cornerRadiusDp = if (isCurrent) 28f else 12f,
-                ).border(
-                    width = 0.5.dp,
-                    color = Color.White.copy(alpha = if (isCurrent) 0.28f else 0.12f),
-                    shape = if (isCurrent) CircleShape else gridCellShape(),
+                    cornerRadiusDp = if (isCurrent) 28f else 14f,
+                    useBackdropBlur = false,
                 )
                 .focusOutline(if (isCurrent) CircleShape else gridCellShape())
                 .currentSongSemantics(isCurrent, isPlaying)

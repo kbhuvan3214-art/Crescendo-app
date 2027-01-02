@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -100,7 +101,18 @@ fun HomeLoadingPlaceholder(
                 ChipWidths.forEach { width -> SkeletonBlock(Modifier.width(width).height(32.dp), CircleShape) }
             }
 
-            Column(Modifier.padding(horizontal = horizontalPadding).padding(bottom = if (isWide) 24.dp else 16.dp).clipToBounds()) {
+            val panelMargin = if (isWide) 16.dp else 12.dp
+            val isLight = MaterialTheme.colorScheme.surface.luminance() >= 0.5f
+            val panelScrim = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (isLight) 0.56f else 0.30f)
+            Column(
+                Modifier
+                    .padding(horizontal = panelMargin)
+                    .padding(bottom = if (isWide) 24.dp else 16.dp)
+                    .clip(RoundedCornerShape(28.dp))
+                    .liquidGlass(scrimColor = panelScrim, blurRadius = 24f, cornerRadiusDp = 28f)
+                    .padding(horizontal = horizontalPadding, vertical = 12.dp)
+                    .clipToBounds(),
+            ) {
                 ShelfTitlePlaceholder(isWide)
                 repeat(speedDialRows) { row ->
                     Row(
@@ -119,11 +131,18 @@ fun HomeLoadingPlaceholder(
                         }
                     }
                 }
-                if (!isLandscape) Spacer(Modifier.height(30.dp))
+                if (!isLandscape) Spacer(Modifier.height(18.dp))
             }
 
             repeat(3) {
-                Column(Modifier.padding(start = horizontalPadding, bottom = if (isWide) 24.dp else 16.dp)) {
+                Column(
+                    Modifier
+                        .padding(horizontal = panelMargin)
+                        .padding(bottom = if (isWide) 24.dp else 16.dp)
+                        .clip(RoundedCornerShape(28.dp))
+                        .liquidGlass(scrimColor = panelScrim, blurRadius = 24f, cornerRadiusDp = 28f)
+                        .padding(start = horizontalPadding, top = 12.dp, bottom = 12.dp),
+                ) {
                     ShelfTitlePlaceholder(isWide)
                     Row(
                         modifier = Modifier.fillMaxWidth().clipToBounds().wrapContentWidth(Alignment.Start, unbounded = true),
@@ -162,5 +181,5 @@ private fun SkeletonBlock(
     modifier: Modifier,
     shape: Shape,
 ) {
-    Spacer(modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest))
+    Spacer(modifier.clip(shape).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)))
 }

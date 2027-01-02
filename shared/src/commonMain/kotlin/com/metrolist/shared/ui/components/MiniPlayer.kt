@@ -246,19 +246,16 @@ fun MiniPlayer(
         onClick = onExpand,
         cornerRadius = cornerRadius,
         elevation = 8.dp,
-        color = backgroundColor,
-        border =
-            BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
-            ),
+        color = Color.Transparent,
+        border = null,
     ) {
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .liquidGlass(
-                        scrimColor = Color.White.copy(alpha = 0.10f),
+                        scrimColor = backgroundColor.copy(alpha = 0.54f),
+                        blurRadius = 28f,
                         cornerRadiusDp = 24f,
                     ),
         ) {

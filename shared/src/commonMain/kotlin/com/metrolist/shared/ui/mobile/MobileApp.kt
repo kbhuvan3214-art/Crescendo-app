@@ -93,6 +93,10 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipRect
+import com.metrolist.shared.ui.components.LocalHazeState
+import com.metrolist.shared.ui.components.liquidGlass
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -895,9 +899,11 @@ fun MobileApp(
             val deviceState by manager.state.collectAsState()
             DeviceConnectPairingHost(deviceState, manager::approvePairing, manager::rejectPairing)
         }
+        val chromeHazeState = rememberHazeState()
         NavigationContentProvider(
             LocalNavigationContainerState provides containers,
             LocalPlaybackController provides playbackController,
+            LocalHazeState provides chromeHazeState,
             LocalContentObscured provides
                 (playerState.currentSong != null && playerSheetSettled),
         ) {
@@ -940,7 +946,14 @@ fun MobileApp(
                     containerColor = MaterialTheme.colorScheme.surface,
                     topBar = {
                         if (isTopLevelRoute) {
+                            val topBarScrim =
+                                if (pureBlack) {
+                                    Color.Black.copy(alpha = 0.56f)
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.52f)
+                                }
                             TopAppBar(
+                                modifier = Modifier.liquidGlass(scrimColor = topBarScrim, blurRadius = 28f, cornerRadiusDp = 0f),
                                 title = {
                                     Text(
                                         text =
@@ -1043,12 +1056,7 @@ fun MobileApp(
                                 },
                                 colors =
                                     TopAppBarDefaults.topAppBarColors(
-                                        containerColor =
-                                            if (pureBlack) {
-                                                Color.Black
-                                            } else {
-                                                MaterialTheme.colorScheme.surfaceContainer
-                                            },
+                                        containerColor = Color.Transparent,
                                         titleContentColor = MaterialTheme.colorScheme.onSurface,
                                         actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                     ),
@@ -1153,13 +1161,14 @@ fun MobileApp(
                                     }
 
                                 if (homeState.showLoadingPlaceholder) {
-                                    HomeLoadingPlaceholder(Modifier.fillMaxSize().padding(routePadding))
+                                    HomeLoadingPlaceholder(Modifier.fillMaxSize().padding(routePadding).hazeSource(chromeHazeState))
                                 } else {
                                     Box(
                                         modifier =
                                             Modifier
                                                 .fillMaxSize()
                                                 .padding(routePadding)
+                                                .hazeSource(chromeHazeState)
                                                 .nestedScroll(fabNestedScrollConnection),
                                     ) {
                                         val pullToRefreshState = rememberPullToRefreshState()
@@ -1215,7 +1224,14 @@ fun MobileApp(
                                                     if (homeState.error != null) {
                                                         item(key = "home_error") {
                                                             Column(
-                                                                Modifier.fillMaxWidth().padding(24.dp),
+                                                                Modifier
+                                                                    .fillMaxWidth()
+                                                                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                                                                    .clip(RoundedCornerShape(24.dp))
+                                                                    .liquidGlass(
+                                                                        scrimColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.34f),
+                                                                        cornerRadiusDp = 24f,
+                                                                    ).padding(24.dp),
                                                                 horizontalAlignment = Alignment.CenterHorizontally,
                                                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                                                             ) {

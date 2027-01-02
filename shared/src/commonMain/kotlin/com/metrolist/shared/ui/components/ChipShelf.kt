@@ -32,6 +32,10 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.chip_content_description
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import com.metrolist.shared.ui.utils.carouselScroll
 import org.jetbrains.compose.resources.stringResource
 
@@ -140,6 +144,14 @@ fun ExpressiveFilterChip(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val scheme = MaterialTheme.colorScheme
+    val isLight = scheme.surface.luminance() >= 0.5f
+    val chipScrim =
+        when {
+            selected -> scheme.primaryContainer.copy(alpha = if (isLight) 0.78f else 0.62f)
+            isLight -> scheme.surfaceContainerHigh.copy(alpha = 0.58f)
+            else -> scheme.surfaceContainer.copy(alpha = 0.36f)
+        }
     ToggleButton(
         checked = selected,
         onCheckedChange = { onClick() },
@@ -147,15 +159,17 @@ fun ExpressiveFilterChip(
         shapes = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight),
         colors =
             ToggleButtonDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = Color.Transparent,
+                contentColor = scheme.onSurface,
+                checkedContainerColor = Color.Transparent,
+                checkedContentColor = scheme.onPrimaryContainer,
             ),
         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
         modifier =
             modifier
                 .height(ButtonDefaults.ExtraSmallContainerHeight)
+                .clip(CircleShape)
+                .liquidGlass(scrimColor = chipScrim, blurRadius = 18f, cornerRadiusDp = 999f)
                 .tvFocusHighlight(ToggleButtonDefaults.shape)
                 .semantics { this.selected = selected },
     ) {

@@ -716,7 +716,7 @@ private fun <T> SlimNavigationBarContent(
     ShortNavigationBar(
         modifier =
             Modifier
-                .liquidGlass(scrimColor = containerColor.copy(alpha = 0.85f))
+                .liquidGlass(scrimColor = containerColor.copy(alpha = 0.85f), cornerRadiusDp = 0f)
                 .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
                 .height(56.dp),
         containerColor = Color.Transparent,

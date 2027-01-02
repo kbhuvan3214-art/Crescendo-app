@@ -113,6 +113,7 @@ private fun <T> FloatingNavigationBar(
                     .liquidGlass(
                         scrimColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f),
                         blurRadius = 40f,
+                        cornerRadiusDp = 999f,
                     ),
             shape = CircleShape,
             color = Color.Transparent,
@@ -151,7 +152,7 @@ private fun <T> FloatingNavigationBar(
                     Modifier
                         .size(FloatingBarHeight)
                         .clip(CircleShape)
-                        .liquidGlass(scrimColor = container.copy(alpha = 0.85f), blurRadius = 40f)
+                        .liquidGlass(scrimColor = container.copy(alpha = 0.85f), blurRadius = 40f, cornerRadiusDp = 999f)
                         .then(itemModifier(separateItem.key)),
                 shape = CircleShape,
                 color = Color.Transparent,

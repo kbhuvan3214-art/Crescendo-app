@@ -65,7 +65,7 @@ fun AlertDialog(
     MaterialAlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = action(confirmButton),
-        modifier = modifier.popupMotion().clip(shape).liquidGlass(scrimColor = containerColor, blurRadius = 30f),
+        modifier = modifier.popupMotion().clip(shape).liquidGlass(scrimColor = containerColor, blurRadius = 30f, cornerRadiusDp = 28f),
         dismissButton = dismissButton?.let(action),
         icon = icon?.let(scaled),
         title = title?.let(scaled),

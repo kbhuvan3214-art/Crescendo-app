@@ -4,6 +4,7 @@ import com.metrolist.shared.generated.resources.meld_home_finish_albums
 import com.metrolist.shared.generated.resources.meld_home_mixes
 import com.metrolist.shared.generated.resources.meld_home_new_from_listened
 import com.metrolist.shared.generated.resources.meld_home_more_like
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.meld.spotify.library.SpotifyHomeShelf
@@ -48,6 +51,7 @@ import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.DesktopHorizontalScrollControls
 import com.metrolist.shared.ui.components.SectionTitle
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.liquidGlass
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.navigation.SpotifyFolderScreen
 import com.metrolist.shared.settings.Settings
@@ -223,9 +227,24 @@ private fun HomeFrame(
     inset: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val margin = if (isWide) 24.dp else 16.dp
-    Box(Modifier.fillMaxWidth().padding(bottom = margin), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.widthIn(max = 1400.dp).fillMaxWidth().padding(horizontal = if (inset) margin else 0.dp)) { content() }
+    val margin = if (isWide) 16.dp else 12.dp
+    val scheme = MaterialTheme.colorScheme
+    val isLight = scheme.surface.luminance() >= 0.5f
+    Box(Modifier.fillMaxWidth().padding(bottom = if (isWide) 24.dp else 16.dp), contentAlignment = Alignment.TopCenter) {
+        Box(
+            Modifier
+                .widthIn(max = 1400.dp)
+                .fillMaxWidth()
+                .padding(horizontal = margin)
+                .clip(RoundedCornerShape(28.dp))
+                .liquidGlass(
+                    scrimColor = scheme.surfaceContainerHigh.copy(alpha = if (isLight) 0.56f else 0.30f),
+                    blurRadius = 24f,
+                    cornerRadiusDp = 28f,
+                ).padding(horizontal = if (inset) 12.dp else 0.dp, vertical = 12.dp),
+        ) {
+            content()
+        }
     }
 }
 
@@ -287,10 +306,13 @@ private fun SpotifyShortcuts(
             shelf.entries.take(columns * SHORTCUT_ROWS).chunked(columns).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { entry ->
+                        val tileScheme = MaterialTheme.colorScheme
+                        val isLightTile = tileScheme.surface.luminance() >= 0.5f
                         Surface(
                             onClick = { onOpen(entry.screen()) },
                             shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            color = tileScheme.surfaceContainerHigh.copy(alpha = if (isLightTile) 0.58f else 0.38f),
+                            border = BorderStroke(0.75.dp, tileScheme.outlineVariant.copy(alpha = 0.35f)),
                             modifier = Modifier.weight(1f).height(56.dp),
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {

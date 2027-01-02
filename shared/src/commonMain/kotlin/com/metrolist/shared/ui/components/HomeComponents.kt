@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
@@ -45,12 +47,16 @@ fun GenreCard(
     shape: Shape,
     modifier: Modifier = Modifier,
 ) {
+    val scheme = MaterialTheme.colorScheme
+    val isLight = scheme.surface.luminance() >= 0.5f
     Surface(
         onClick = onClick,
         modifier = modifier.height(52.dp),
         shape = shape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        tonalElevation = 1.dp,
+        color = scheme.secondaryContainer.copy(alpha = if (isLight) 0.58f else 0.36f),
+        contentColor = scheme.onSecondaryContainer,
+        border = BorderStroke(0.75.dp, scheme.outlineVariant.copy(alpha = if (isLight) 0.45f else 0.35f)),
+        tonalElevation = 0.dp,
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),

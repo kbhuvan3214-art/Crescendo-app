@@ -411,6 +411,9 @@ kotlin {
                 implementation(libs.materialKolor)
 
                 api(libs.shimmer)
+                api(libs.haze)
+                api(libs.haze.blur)
+                api(libs.haze.blur.materials)
 
                 implementation("io.coil-kt.coil3:coil-compose:${libs.versions.coil.get()}") {
                     exclude(group = "org.jetbrains.skiko", module = "skiko")

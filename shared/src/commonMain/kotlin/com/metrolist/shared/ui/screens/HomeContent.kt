@@ -2,6 +2,15 @@
 
 package com.metrolist.shared.ui.screens
 
+import com.metrolist.shared.ui.components.LocalHazeState
+import com.metrolist.shared.ui.components.liquidGlass
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.draw.drawBehind
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.expandVertically
@@ -36,7 +45,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -240,6 +248,8 @@ fun HomeContent(
     val itemPlacementSpec = remember(motionScheme) { motionScheme.defaultSpatialSpec<IntOffset>() }
     val itemFadeOutSpec = remember(motionScheme) { motionScheme.fastEffectsSpec<Float>() }
     val mobileCacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 1f) }
+    val chromeHazeState = LocalHazeState.current
+    val backdropHazeState = rememberHazeState()
     BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
         val contentWidth = if (isWide) minOf(maxWidth, ContentMaxWidth) else maxWidth
@@ -247,58 +257,85 @@ fun HomeContent(
         val effectiveShelves =
             extras.shelves(shelves ?: (shelfCache ?: localShelfCache).build(uiState, text, maxWidth))
 
-        DragScrollableColumn(
-            state = listState,
-            cacheWindow = if (isDesktop) LazyListDefaults.cacheWindow(listState) else mobileCacheWindow,
-            modifier = Modifier.fillMaxSize().nestedScroll(scrollConnection).desktopArrowScroll(listState),
-            contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
-        ) {
-            extras.header(header)?.invoke(this, horizontalShelves)
-            extras.items(this, isWide)
+        Box(
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .homeAurora()
+                    .hazeSource(backdropHazeState),
+        )
 
-            renderHomeShelves(
-                shelves = effectiveShelves,
-                shuffleLabel = text.shuffle,
-                onItemClick = onItemClick,
-                onVideoItemClick = onVideoItemClick,
-                onSpeedDialItemClick = onSpeedDialItemClick,
-                onItemLongClick = onItemLongClick,
-                onShuffleSongs = onShuffleSongs,
-                onPlaySongs = onPlaySongs,
-                onLibraryClick = onLibraryClick,
-                onLocalShelfClick = onLocalShelfClick,
-                onSpeedDialItemLongClick = onSpeedDialItemLongClick,
-                onSpeedDialItemSecondaryClick = onSpeedDialItemSecondaryClick,
-                onArtistClick = onArtistClick,
-                onAlbumClick = onAlbumClick,
-                onPlayAlbum = onPlayAlbum,
-                currentSongId = activeSongId,
-                isPlaying = isPlaying,
-                isItemEnabled = isItemEnabled,
-                onShowSurpriseMenu = onShowSurpriseMenu,
-                onShowSurpriseSecondaryMenu = onShowSurpriseSecondaryMenu,
-                isLandscape = horizontalShelves,
-                speedDialSurpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
-                isWide = isWide,
-                contentWidth = contentWidth,
-                itemFadeInSpec = itemFadeInSpec,
-                itemPlacementSpec = itemPlacementSpec,
-                itemFadeOutSpec = itemFadeOutSpec,
-            )
+        CompositionLocalProvider(LocalHazeState provides backdropHazeState) {
+            DragScrollableColumn(
+                state = listState,
+                cacheWindow = if (isDesktop) LazyListDefaults.cacheWindow(listState) else mobileCacheWindow,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .then(if (chromeHazeState != null) Modifier.hazeSource(chromeHazeState) else Modifier)
+                        .nestedScroll(scrollConnection)
+                        .desktopArrowScroll(listState),
+                contentPadding = contentPadding,
+                verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
+            ) {
+                extras.header(header)?.invoke(this, horizontalShelves)
+                extras.items(this, isWide)
 
-            if (uiState.isContentLoading || uiState.isLoadingMore) {
-                item(key = "home_content_loading") {
-                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                        ContainedLoadingIndicator(Modifier.semantics { contentDescription = text.loading })
+                renderHomeShelves(
+                    shelves = effectiveShelves,
+                    shuffleLabel = text.shuffle,
+                    onItemClick = onItemClick,
+                    onVideoItemClick = onVideoItemClick,
+                    onSpeedDialItemClick = onSpeedDialItemClick,
+                    onItemLongClick = onItemLongClick,
+                    onShuffleSongs = onShuffleSongs,
+                    onPlaySongs = onPlaySongs,
+                    onLibraryClick = onLibraryClick,
+                    onLocalShelfClick = onLocalShelfClick,
+                    onSpeedDialItemLongClick = onSpeedDialItemLongClick,
+                    onSpeedDialItemSecondaryClick = onSpeedDialItemSecondaryClick,
+                    onArtistClick = onArtistClick,
+                    onAlbumClick = onAlbumClick,
+                    onPlayAlbum = onPlayAlbum,
+                    currentSongId = activeSongId,
+                    isPlaying = isPlaying,
+                    isItemEnabled = isItemEnabled,
+                    onShowSurpriseMenu = onShowSurpriseMenu,
+                    onShowSurpriseSecondaryMenu = onShowSurpriseSecondaryMenu,
+                    isLandscape = horizontalShelves,
+                    speedDialSurpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
+                    isWide = isWide,
+                    contentWidth = contentWidth,
+                    itemFadeInSpec = itemFadeInSpec,
+                    itemPlacementSpec = itemPlacementSpec,
+                    itemFadeOutSpec = itemFadeOutSpec,
+                )
+
+                if (uiState.isContentLoading || uiState.isLoadingMore) {
+                    item(key = "home_content_loading") {
+                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                            Box(
+                                Modifier
+                                    .homeGlassPanel(cornerRadiusDp = 999f)
+                                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                            ) {
+                                ContainedLoadingIndicator(Modifier.semantics { contentDescription = text.loading })
+                            }
+                        }
                     }
                 }
-            }
 
-            if (!uiState.isLoading && uiState.error == null && uiState.loadMoreError && onLoadMore != null) {
-                item(key = "home_load_more_retry") {
-                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                        TextButton(onClick = onLoadMore, shapes = ButtonDefaults.shapes()) { Text(text.tryAgain) }
+                if (!uiState.isLoading && uiState.error == null && uiState.loadMoreError && onLoadMore != null) {
+                    item(key = "home_load_more_retry") {
+                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                            Box(
+                                Modifier
+                                    .homeGlassPanel(cornerRadiusDp = 999f)
+                                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                            ) {
+                                TextButton(onClick = onLoadMore, shapes = ButtonDefaults.shapes()) { Text(text.tryAgain) }
+                            }
+                        }
                     }
                 }
             }
@@ -458,10 +495,10 @@ fun LazyListScope.renderHomeShelves(
                             .widthIn(max = ContentMaxWidth)
                             .fillMaxWidth()
                             .padding(horizontal = if (isWide) 24.dp else 16.dp)
-                            .padding(top = 16.dp, bottom = 8.dp),
+                            .padding(top = 16.dp, bottom = 8.dp)
+                            .homeGlassPanel()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
                     ) {
-                        HorizontalDivider()
-                        Spacer(Modifier.height(16.dp))
                         Text(
                             title,
                             style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
@@ -481,7 +518,14 @@ fun LazyListScope.renderHomeShelves(
                     ),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                    Box(
+                        Modifier
+                            .widthIn(max = ContentMaxWidth)
+                            .fillMaxWidth()
+                            .padding(horizontal = if (isWide) 16.dp else 12.dp, vertical = 4.dp)
+                            .homeGlassPanel(cornerRadiusDp = 24f)
+                            .padding(top = 6.dp),
+                    ) {
                         HomeShelfHeader(
                             shelf,
                             shuffleLabel,
@@ -508,10 +552,17 @@ fun LazyListScope.renderHomeShelves(
                             fadeInSpec = itemFadeInSpec ?: MaterialTheme.motionScheme.defaultEffectsSpec(),
                             placementSpec = itemPlacementSpec ?: MaterialTheme.motionScheme.defaultSpatialSpec(),
                             fadeOutSpec = itemFadeOutSpec ?: MaterialTheme.motionScheme.fastEffectsSpec(),
-                        ).padding(bottom = if (index == shelf.items.lastIndex) 16.dp else 0.dp),
+                        ).padding(bottom = if (index == shelf.items.lastIndex) 16.dp else 4.dp),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 16.dp)) {
+                    Box(
+                        Modifier
+                            .widthIn(max = ContentMaxWidth)
+                            .fillMaxWidth()
+                            .padding(horizontal = if (isWide) 16.dp else 12.dp)
+                            .homeGlassPanel(cornerRadiusDp = 18f)
+                            .padding(horizontal = 4.dp, vertical = 2.dp),
+                    ) {
                         HomeListItem(
                             item,
                             onItemClick,
@@ -541,7 +592,14 @@ fun LazyListScope.renderHomeShelves(
                         .padding(bottom = if (isWide) 24.dp else 16.dp),
                 contentAlignment = Alignment.TopCenter,
             ) {
-                Box(modifier = if (isWide) Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth() else Modifier.fillMaxWidth()) {
+                val shelfMargin = if (isWide) 16.dp else 12.dp
+                Box(
+                    modifier =
+                        (if (isWide) Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth() else Modifier.fillMaxWidth())
+                            .padding(horizontal = shelfMargin)
+                            .homeGlassPanel()
+                            .padding(vertical = 12.dp),
+                ) {
                     DefaultHomeShelf(
                         shelf = shelf,
                         shuffleLabel = shuffleLabel,
@@ -566,7 +624,7 @@ fun LazyListScope.renderHomeShelves(
                         isLandscape = isLandscape,
                         speedDialSurpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
                         isWide = isWide,
-                        contentWidth = contentWidth,
+                        contentWidth = contentWidth?.let { it - shelfMargin * 2 },
                     )
                 }
             }
@@ -1260,3 +1318,49 @@ internal fun homeCardSubtitle(item: YTItem): String? =
             null
         }
     }?.takeIf(String::isNotBlank)
+
+@Composable
+private fun Modifier.homeGlassPanel(cornerRadiusDp: Float = 28f): Modifier {
+    val scheme = MaterialTheme.colorScheme
+    val isLight = scheme.surface.luminance() >= 0.5f
+    val scrim =
+        if (isLight) {
+            scheme.surfaceContainerHigh.copy(alpha = 0.56f)
+        } else {
+            scheme.surfaceContainerHigh.copy(alpha = 0.30f)
+        }
+    return clip(RoundedCornerShape(cornerRadiusDp.dp))
+        .liquidGlass(
+            scrimColor = scrim,
+            blurRadius = 24f,
+            cornerRadiusDp = cornerRadiusDp,
+        )
+}
+
+/** Soft colour pools from the current theme, so the glass has something to sit on. */
+@Composable
+private fun Modifier.homeAurora(): Modifier {
+    val scheme = MaterialTheme.colorScheme
+    val isLight = scheme.surface.luminance() >= 0.5f
+    val isPureBlack = !isLight && scheme.background == Color.Black
+    val alpha =
+        when {
+            isLight -> 0.22f
+            isPureBlack -> 0.30f
+            else -> 0.38f
+        }
+    return drawBehind {
+        fun pool(color: Color, x: Float, y: Float) {
+            val center = Offset(size.width * x, size.height * y)
+            val radius = size.maxDimension * 0.55f
+            drawCircle(
+                brush = Brush.radialGradient(listOf(color.copy(alpha = alpha), Color.Transparent), center, radius),
+                radius = radius,
+                center = center,
+            )
+        }
+        pool(scheme.primary, 0f, 0.05f)
+        pool(scheme.tertiary, 1f, 0.4f)
+        pool(scheme.secondary, 0.15f, 1f)
+    }
+}
